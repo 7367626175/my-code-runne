@@ -1,0 +1,58 @@
+// 1. RUN THE CODE
+function runCode() {
+    const code = document.getElementById('code-input').value;
+    const outputDiv = document.getElementById('output');
+    outputDiv.innerHTML = ''; // Clear previous output
+
+    // Overriding console.log so it prints to our webpage instead of the browser console
+    const originalLog = console.log;
+    console.log = function(...args) {
+        outputDiv.innerHTML += args.join(' ') + '\n';
+        originalLog.apply(console, args);
+    };
+
+    try {
+        // eval() runs the string as actual JavaScript code
+        eval(code);
+    } catch (error) {
+        outputDiv.innerHTML = `<span style="color: #f92672;">Error: ${error.message}</span>`;
+    }
+
+    // Restore the original console.log
+    console.log = originalLog;
+}
+
+// 2. GENERATE A SHAREABLE LINK
+function generateLink() {
+    const code = document.getElementById('code-input').value;
+    if (!code) return alert("Write some code first!");
+
+    // Convert the code to a safe URL string (Base64)
+    const encodedCode = btoa(unescape(encodeURIComponent(code)));
+    
+    // Create the URL with a custom query parameter (?code=...)
+    const shareUrl = window.location.origin + window.location.pathname + '?code=' + encodedCode;
+
+    // Display it to the user
+    const linkDisplay = document.getElementById('link-display');
+    linkDisplay.innerHTML = `<strong>Share Link:</strong> <a href="${shareUrl}" target="_blank" style="color: #66d9ef;">${shareUrl}</a>`;
+}
+
+// 3. LOAD CODE FROM LINK IF IT EXISTS
+window.onload = function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const codeParam = urlParams.get('code');
+
+    if (codeParam) {
+        try {
+            // Decode the Base64 string back into readable code
+            const decodedCode = decodeURIComponent(escape(atob(codeParam)));
+            document.getElementById('code-input').value = decodedCode;
+            
+            // Automatically run it when they open the link
+            runCode();
+        } catch (e) {
+            document.getElementById('output').innerText = "Failed to load shared code.";
+        }
+    }
+};
